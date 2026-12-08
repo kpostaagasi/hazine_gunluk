@@ -1,4 +1,4 @@
-name: Günlük rapor (onay maili)
+name: Günlük rapor
 
 on:
   # Asıl tetikleyici cron-job.org: hafta içi 09:00 İstanbul'da bu workflow'u
@@ -12,8 +12,8 @@ on:
       tarih:
         description: "Rapor tarihi GG.AA.YYYY (boş: bugünden önceki son bülten günü)"
         required: false
-      onay_maili:
-        description: "Onay mailini gönder"
+      gonder:
+        description: "Ekibe gönder (kapalıysa yalnızca artifact üretilir)"
         type: boolean
         default: true
 
@@ -114,16 +114,16 @@ jobs:
             output/result.json
             output/_work_*/page*.png
 
-      - name: Onay maili gönder
-        if: steps.kapi.outputs.atla != 'true' && (github.event_name == 'schedule' || inputs.onay_maili)
+      - name: Ekibe gönder
+        if: steps.kapi.outputs.atla != 'true' && (github.event_name == 'schedule' || inputs.gonder)
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          APPROVE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/ekibe-gonder.yml
-          ONAY_ALICI: ${{ secrets.ONAY_ALICI }}
+          EKIP_ALICILAR: ${{ secrets.EKIP_ALICILAR }}
         run: |
-          if [ -z "$GMAIL_USER" ] || [ -z "$GMAIL_APP_PASSWORD" ]; then
-            echo "::warning::GMAIL_USER / GMAIL_APP_PASSWORD secret'ları tanımlı değil; mail gönderilmedi."
-            exit 0
+          # Alıcılar secret'tan gelir: log'da maskelenir, public repoda görünmez.
+          if [ -z "$GMAIL_USER" ] || [ -z "$GMAIL_APP_PASSWORD" ] || [ -z "$EKIP_ALICILAR" ]; then
+            echo "::error::GMAIL_USER / GMAIL_APP_PASSWORD / EKIP_ALICILAR secret'larından biri tanımlı değil."
+            exit 1
           fi
-          python send_mail.py --mode onay --to "$ONAY_ALICI"
+          python send_mail.py --to "$EKIP_ALICILAR"

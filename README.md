@@ -16,15 +16,12 @@ hesaplar ve BV Portföy formatında yatay A4 PDF (+ Excel) üretir.
 
 ## Akış (GitHub Actions)
 
-1. **Günlük rapor (onay maili)** — `.github/workflows/gunluk-rapor.yml`
-   Hafta içi 09:00 (İstanbul) cron-job.org üzerinden `workflow_dispatch` ile tetiklenir; 09:37'deki GitHub
-   zamanlaması yedektir. Bugünden önceki son bülten gününün raporunu üretir, dosyaları
-   `rapor-YYYYMMDD` artifact'ı olarak 7 gün saklar ve `ONAY_ALICI` adresine **[ONAY]** mail atar.
-   Tatil sonrası aynı bülten tekrar seçilirse yedek koşu atlanır. Elle de çalıştırılabilir (`tarih` girilerek;
-   `onay_maili` kapatılırsa yalnızca artifact üretilir).
-2. **Ekibe gönder (onaydan sonra)** — `.github/workflows/ekibe-gonder.yml`
-   Actions → *Ekibe gönder* → *Run workflow* → tarih (GG.AA.YYYY). Onay mailinde incelenen dosyaların
-   aynısını `EKIP_ALICILAR` adreslerine gönderir.
+**Günlük rapor** — `.github/workflows/gunluk-rapor.yml`
+Hafta içi 09:00 (İstanbul) cron-job.org üzerinden `workflow_dispatch` ile tetiklenir; 09:37'deki GitHub
+zamanlaması yedektir. Bugünden önceki son bülten gününün raporunu üretir, dosyaları
+`rapor-YYYYMMDD` artifact'ı olarak 7 gün saklar ve doğrudan `EKIP_ALICILAR` adreslerine gönderir; onay adımı yoktur.
+Tatil sonrası aynı bülten tekrar seçilirse yedek koşu atlanır. Elle de çalıştırılabilir (`tarih` girilerek;
+`gonder` kapatılırsa yalnızca artifact üretilir).
 
 ## Kurulum
 
@@ -34,7 +31,6 @@ Repo → Settings → Secrets and variables → Actions:
 |---|---|---|
 | Secret | `GMAIL_USER` | Gönderen Gmail adresi |
 | Secret | `GMAIL_APP_PASSWORD` | Gmail uygulama şifresi (Google Hesabı → Güvenlik → 2 adımlı doğrulama → Uygulama şifreleri) |
-| Secret | `ONAY_ALICI` | Onay mailinin gideceği adres |
 | Secret | `EKIP_ALICILAR` | Ekip adresleri, virgülle ayrılmış |
 
 Zamanlama için cron-job.org'da hafta içi 09:00 (İstanbul) `gunluk-rapor.yml` için `workflow_dispatch` çağrısı tanımlayın.
@@ -58,7 +54,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Mail göndermek için (gerçek gönderim yapar; `GMAIL_USER`, `GMAIL_APP_PASSWORD` gerekir):
 
 ```bash
-.venv/bin/python send_mail.py --mode onay --to ben@ornek.com
+.venv/bin/python send_mail.py --to a@x.com,b@y.com
 ```
 
 Otomatik test yoktur; `hazine_rapor.py` hatasız biter ve PDF üretirse hat çalışıyordur.
